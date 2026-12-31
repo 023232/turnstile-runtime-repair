@@ -1,0 +1,28 @@
+schema_version = "1.4"
+artifacts = [{ source = "/app", destination = "project" }]
+
+[task]
+name = "turnstile/repair"
+description = "Repair wakeup and cancellation races in a batched Rust executor."
+keywords = ["rust", "bug-fixing", "async-runtime", "futures", "concurrency"]
+
+[metadata]
+category = "software-engineering"
+difficulty = "expert"
+difficulty_explanation = "Dispatch, wakeups and object retirement can overlap. A repair must account for abandoned work without scheduling obsolete handles."
+instruction_language = "zh-CN"
+language = "rust"
+
+[agent]
+timeout_sec = 3600.0
+
+[environment]
+os = "linux"
+workdir = "/app"
+cpus = 2
+memory_mb = 2048
+storage_mb = 4096
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 600.0

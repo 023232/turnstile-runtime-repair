@@ -1,0 +1,13 @@
+step|admit|Ready|-|1|1|-
+step|claim|Reserved|-|1|0|-
+step|enter|Polling|-|1|0|-
+step|wake|Polling|-|1|0|-
+step|append|Polling|Ready|2|1|-
+step|merge|Polling|Ready|2|1|-
+step|commit|Ready|Ready|2|2|A/Pending
+step|reserve|Reserved|Ready|2|1|-
+step|rollback|Ready|Ready|2|2|-
+step|dispatch1|Done|Ready|1|1|A/Ready
+step|dispatch2|Done|Done|0|0|B/Ready
+permutations|24|24
+reused_slot|false|true

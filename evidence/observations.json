@@ -1,0 +1,27 @@
+{
+  "reference": {
+    "inbox": [
+      "1 Some(Pending) active=1 ready=1",
+      "2 Some(Ready) active=0 ready=0"
+    ],
+    "stress": "workers=4 epochs=6 slots=64 polls=12288 done=384 relayed=11904",
+    "tests": {
+      "failed": 0,
+      "passed": 23
+    },
+    "trace_rows": 13,
+    "trace_sha256": "52628be22de34f087ae03fcb13e1a96463fb875d2fc88a76a8c468a41cffa3b3"
+  },
+  "starter": {
+    "inbox": [
+      "1 Some(Pending) active=1 ready=0",
+      "2 None active=1 ready=0"
+    ],
+    "tests": {
+      "failed": 3,
+      "passed": 3
+    },
+    "trace_rows": 13,
+    "trace_sha256": "9c3332f0544949760f603246aa55be79e32684dd4b2b11f1ae91b462df1b14e4"
+  }
+}

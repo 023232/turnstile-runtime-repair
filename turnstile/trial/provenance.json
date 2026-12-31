@@ -1,0 +1,38 @@
+{
+  "attempt": 1,
+  "captured_utc": "2026-12-31T14:57:44+00:00",
+  "context": "新建独立会话，不继承出题对话。提供的题目材料仅为 environment/project 原样副本，包含 instruction.md。模型可在副本中编辑、编译和运行公开测试。未提供参考解、评分代码、私有测试或先前作答。",
+  "disclosure": "试做和出题使用同系列模型。独立上下文与单独的工作副本用于隔离题目资料，未实施操作系统级文件隔离。此次保存首次完整提交与最终回复，不包含内部推理，不进行人工订正。",
+  "edited": [
+    "src/engine.rs",
+    "tests/regression.rs"
+  ],
+  "evaluation": "../../evidence/grades/trial.json",
+  "instruction": "请作为独立答题者，阅读工作副本中的 instruction.md 和公开工程，按题面完整完成任务。只允许修改题面指定的交付文件。运行公开测试和示例，自行检查边界、兼容性和代码质量，按题意写回归测试，提交你认为最佳的解。不接收额外提示，也不要查询参考答案或评分器。不得联网、查看副本以外的资料或仓库、使用其他代理或提交到远程。请把源代码留在原位。最终用简体中文不超过 220 字说明改动、跑过的测试和局限，不带机器路径、人名、账号或隐私信息。",
+  "interface": "Codex",
+  "language": "zh-CN",
+  "model_family": "OpenAI GPT-6",
+  "reply_sha256": "fa6f3383b00ce9a29ffe3cb65501569d2dc89c3f4f94c7fcc1265a7c1ba63e45",
+  "result": "workspace/ · response.txt",
+  "starter_files": {
+    "Cargo.lock": "2ee9de5c176637129ad0ffb669b918b182469a3a3863f270251bf2b6640b239e",
+    "Cargo.toml": "77b61c32771ca77e164fae00200c5dfd31a90fb2690d77442a00f837182f3c99",
+    "examples/inbox.rs": "177e136bd5e4d054213795b26c488f047703ba0d1eb7d459ef57957b60145d08",
+    "instruction.md": "1eb9f332d6c87cbe338ce77539881ecf094426d38c83c0d752f14d5d37671218",
+    "src/engine.rs": "457b3134fa13faa9cb92b447bfcedd6c48ae2c0d2e9e172dfe3d9a2833d5498b",
+    "src/lib.rs": "7b25354fdd7d2eb242ea122a5ced3de9d59acf3b27ad21439413e1fced15f600",
+    "tests/public.rs": "2997f2ab1ec8e6eabffa84cf751647fb27e52c67f06311f30157517c6e55c013",
+    "tests/regression.rs": "ff571d530ebfd96b5051793d1f91e7143594bf4651909cc2b31e770b09b4d8dd"
+  },
+  "trial_started_utc": "2026-12-31T14:50:17+00:00",
+  "workspace_files": {
+    "Cargo.lock": "2ee9de5c176637129ad0ffb669b918b182469a3a3863f270251bf2b6640b239e",
+    "Cargo.toml": "77b61c32771ca77e164fae00200c5dfd31a90fb2690d77442a00f837182f3c99",
+    "examples/inbox.rs": "177e136bd5e4d054213795b26c488f047703ba0d1eb7d459ef57957b60145d08",
+    "instruction.md": "1eb9f332d6c87cbe338ce77539881ecf094426d38c83c0d752f14d5d37671218",
+    "src/engine.rs": "19b88304bfdc7ec48696a3e21407dd20e260a347c52b81ad7b0a47988fa3d28d",
+    "src/lib.rs": "7b25354fdd7d2eb242ea122a5ced3de9d59acf3b27ad21439413e1fced15f600",
+    "tests/public.rs": "2997f2ab1ec8e6eabffa84cf751647fb27e52c67f06311f30157517c6e55c013",
+    "tests/regression.rs": "a32d73da0d464540c719ca1129857a9cb6e495163052bf9fa6814c22df2292b0"
+  }
+}

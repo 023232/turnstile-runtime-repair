@@ -1,0 +1,154 @@
+{
+  "blocking": [
+    "Unexpected tree, links or frozen content changed",
+    "Source policy, format, compilation or warning failure",
+    "Any nonpassing public or private functional group",
+    "Invalid regression structure, count or discovery, failed submission or control run, no original failure",
+    "Invalid or incomplete execution, fewer than six detected variants or uncovered family",
+    "Score below 92"
+  ],
+  "frozen_sha256_lf": {
+    "Cargo.lock": "2ee9de5c176637129ad0ffb669b918b182469a3a3863f270251bf2b6640b239e",
+    "Cargo.toml": "77b61c32771ca77e164fae00200c5dfd31a90fb2690d77442a00f837182f3c99",
+    "examples/inbox.rs": "177e136bd5e4d054213795b26c488f047703ba0d1eb7d459ef57957b60145d08",
+    "instruction.md": "1eb9f332d6c87cbe338ce77539881ecf094426d38c83c0d752f14d5d37671218",
+    "src/lib.rs": "7b25354fdd7d2eb242ea122a5ced3de9d59acf3b27ad21439413e1fced15f600",
+    "tests/public.rs": "2997f2ab1ec8e6eabffa84cf751647fb27e52c67f06311f30157517c6e55c013"
+  },
+  "groups": {
+    "batches": [
+      "abandoned_claim_cannot_undo_a_reused_slot",
+      "absent_prefix_does_not_stop_other_dispatchers",
+      "cancelled_middle_is_skipped_once",
+      "every_order_of_four_returns",
+      "exhausted_iterator_stays_empty",
+      "pending_retry_follows_unspent_claims"
+    ],
+    "cleanup": [
+      "panic_continues_or_unwinds_the_batch",
+      "panic_outranks_cancellation",
+      "reentrant_drop_on_panic",
+      "reentrant_drop_on_poll_cancel",
+      "reentrant_drop_on_reserved_cancel",
+      "reentrant_drop_on_success",
+      "rejected_spawn_allows_reentry"
+    ],
+    "lifetime": [
+      "capacity_edges",
+      "immediate_cancel_at_each_nonrunning_stage",
+      "independent_runtime_ownership",
+      "only_the_batch_keeps_the_owner_alive",
+      "retired_reservations_cannot_consume_a_replacement",
+      "stale_waker_from_context_has_no_effect"
+    ],
+    "model": [
+      "all_short_histories",
+      "seeded_many_live_claims",
+      "seeded_small_capacities"
+    ],
+    "parallel": [
+      "a_panicking_worker_cannot_poison_its_peers",
+      "coalescing_storm_during_a_poll",
+      "concurrent_cancel_beats_pending",
+      "concurrent_cancel_beats_ready",
+      "concurrent_reservations_are_disjoint_prefixes",
+      "in_flight_wake_does_not_steal_a_later_reservation",
+      "reversed_completion_preserves_the_first_signal_order"
+    ],
+    "public": [
+      "an_old_batch_cannot_spend_a_new_reservation",
+      "cancelled_handle_is_inert",
+      "capacity_and_limits",
+      "idle_wakes_coalesce",
+      "returned_prefix_keeps_its_place",
+      "signal_from_a_worker"
+    ],
+    "signals": [
+      "covered_wakes_do_not_retry_or_reorder",
+      "first_poll_signal_orders_the_retry",
+      "nested_dispatch_cannot_spend_a_provisional_signal",
+      "no_signal_carries_to_a_later_round",
+      "old_context_waker_remains_valid_between_rounds",
+      "terminal_poll_consumes_all_wakes"
+    ]
+  },
+  "limits": {
+    "bytes": {
+      "src/engine.rs": 32768,
+      "tests/regression.rs": 49152
+    },
+    "columns": 120,
+    "max_tests": 32,
+    "min_detections": 6,
+    "min_tests": 8,
+    "per_family": 1
+  },
+  "pass_score": 92,
+  "points": {
+    "build": 4,
+    "format": 4,
+    "per_detection": 2,
+    "per_group": 8,
+    "scope": 8,
+    "test_base": 8
+  },
+  "reserved_words": [
+    "abort",
+    "allow",
+    "arch",
+    "asm",
+    "cfg",
+    "cfg_attr",
+    "column",
+    "dbg",
+    "env",
+    "eprint",
+    "eprintln",
+    "exit",
+    "export_name",
+    "extern",
+    "ffi",
+    "file",
+    "fs",
+    "global_asm",
+    "ignore",
+    "include",
+    "include_bytes",
+    "include_str",
+    "io",
+    "line",
+    "link",
+    "macro_export",
+    "macro_rules",
+    "module_path",
+    "net",
+    "no_mangle",
+    "os",
+    "park",
+    "park_timeout",
+    "path",
+    "print",
+    "println",
+    "process",
+    "set_hook",
+    "should_panic",
+    "sleep",
+    "take_hook",
+    "time",
+    "type_name",
+    "type_name_of_val",
+    "unsafe"
+  ],
+  "variants": [
+    "cancel.ready",
+    "cancel.repeated",
+    "identity.consume",
+    "identity.return",
+    "order.commit",
+    "order.return",
+    "panic.consume",
+    "panic.leak",
+    "wake.idle",
+    "wake.in_flight"
+  ]
+}

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Turnstile · 跟踪两个任务的调度顺序</title>
+<style>
+:root{--accent:#244e9c}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+:root{--ink:#182522;--paper:#f8f8f5;--quiet:#53625f;--line:#d9dedb;--danger:#9e391c;--pass:#176040;
+--tint:color-mix(in srgb,var(--accent) 8%,white);--soft:color-mix(in srgb,var(--accent) 24%,white);color-scheme:light}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+button,input{font:inherit;color:inherit}
+button,a,input{touch-action:manipulation}button{cursor:pointer;background:white;border:1px solid var(--line)}
+button:disabled{cursor:default;color:#818885;background:transparent}
+button:hover:not(:disabled),a:hover{background:var(--tint);color:var(--accent)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+a{color:var(--accent);text-underline-offset:4px;text-decoration-thickness:1px}
+h1,h2,h3,p{margin:0}h1,h2,h3{letter-spacing:-.02em;line-height:1.32}
+h1{font-size:clamp(28px,4vw,46px);font-weight:720;margin:13px 0 16px;text-wrap:balance}
+h2{font-size:24px}h3{font-size:17px}
+main{width:min(1080px,90vw);margin:auto}nav,footer,.row,.cap,.readout{display:flex;align-items:center;gap:12px;justify-content:space-between}
+nav{padding:22px 0 17px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:650;letter-spacing:.02em;font-size:20px}
+.brand svg{width:32px;height:32px;display:block;color:var(--accent)}
+nav a{font-size:14px}.hero{padding:34px 0 28px}
+.hero p,.note,.meta,footer{color:var(--quiet);font-size:14px}
+.hero p{font-size:16px;max-width:52em;text-wrap:pretty}
+.tag,code,.digit,.stepno,.eyebrow,.nums{font:500 13px/1.55 ui-monospace,"SFMono-Regular",Consolas,monospace;font-variant-numeric:tabular-nums}
+.tag,.eyebrow{color:var(--accent);font-weight:660;letter-spacing:.055em}
+.eyebrow{text-transform:uppercase}
+.panel{border:1px solid var(--line);background:white;border-radius:12px;padding:24px 28px}
+.section{margin-top:36px}.cap{align-items:baseline;gap:20px;margin-bottom:20px}.cap small{font-size:13px;color:var(--quiet)}
+.pager{display:flex;align-items:center;gap:14px;min-width:0;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.pager button{width:46px;height:40px;border-radius:7px;font-size:20px;line-height:1}
+.pager input{flex:1 1 0;width:100%;min-width:32px;accent-color:var(--accent);cursor:pointer;height:24px}
+.stepno{white-space:nowrap;color:var(--quiet);font-size:14px;min-width:56px;text-align:center}
+.canvas{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:30px;align-items:center;padding:22px 0 16px}
+.insight{padding-left:24px;border-left:2px solid var(--accent)}
+.insight p{margin-top:9px;color:var(--quiet);font-size:15px}
+.note{margin:12px 0 0;font-size:13px}strong{font-weight:650}b{font-weight:650}
+.shot{display:grid;grid-template-columns:72px 1fr 1fr;gap:8px 10px;align-items:center}
+.shot em,.ticket small{font-size:13px;font-style:normal;color:var(--quiet)}
+.shot>strong{font-size:14px}
+.square{border:1px solid var(--line);border-radius:6px;padding:10px;text-align:center}
+.square b,.square small{display:block}.square b{font-size:15px}.square small{font:12px/1.5 ui-monospace,monospace;color:var(--quiet)}
+.square.active,.ticket.ok{background:var(--tint);border-color:var(--soft);color:var(--accent)}
+.square.bad{background:#fcf1ec;color:var(--danger);border-color:#efcbbf}
+.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ticket{display:flex;flex-direction:column;align-items:center;gap:7px;justify-content:center;padding:13px 3px;border:1px solid var(--line);border-radius:8px;text-align:center}
+.ticket b{font-size:23px}.ticket.empty{background:repeating-linear-gradient(-45deg,#f8f8f5 0,#f8f8f5 6px,#eef0ed 6px,#eef0ed 8px)}
+.ticket.pending{border-style:dashed}.ticket.hold{background:#fff8e7;color:#6f5311;border-color:#ddc58e}
+.tape{display:flex;flex-wrap:wrap;gap:5px 13px;margin-top:14px;font-size:13px;color:var(--quiet)}
+.tape b{color:var(--ink);font-variant-numeric:tabular-nums}
+.limitrow{margin-top:10px;display:grid;grid-template-columns:56px 1fr 90px;align-items:center;gap:9px;font-size:14px}
+.bar{height:10px;border-radius:2px;background:#f1f2ee;position:relative}
+.bar span{display:block;border-radius:2px;height:100%;background:var(--accent)}
+.limitrow:nth-child(2) .bar span{background:#78928b}
+.limitrow .digit{text-align:right;font-size:15px}.kicker{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kicker strong{font-size:23px;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;padding:22px 3px;border-bottom:1px solid var(--line)}
+.facts b{font-size:25px;font-variant-numeric:tabular-nums;line-height:1.4;color:var(--accent)}
+.facts small{display:block;color:var(--quiet);font-size:14px}
+.scores{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.scores button{border:1px solid var(--line);border-radius:7px;padding:12px 3px;text-align:center;font-size:13px;line-height:1.5}
+.scores button strong{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.scores button[aria-pressed=true]{background:var(--tint);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.pass,.fail{font-size:12px;font-weight:600}.pass{color:var(--pass)}.fail{color:var(--danger)}
+.readout{border-bottom:1px solid var(--line);padding:22px 0 17px}.readout a{font-size:14px;white-space:nowrap}
+.axes{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin:19px 0}
+.axes small{display:block;color:var(--quiet);font-size:13px}
+.axes .bar{height:6px;margin-top:8px}.axes b{font-size:20px;font-variant-numeric:tabular-nums}
+.axes em{font-style:normal;color:var(--quiet);font-size:13px}
+.reason{font-size:15px}.proof{font-size:13px;word-break:break-all;color:var(--quiet);margin-top:7px}
+details{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+summary{cursor:pointer;color:var(--accent);font-weight:600}details li{margin-bottom:8px;overflow-wrap:anywhere}
+pre{font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap;background:#182522;color:#f2f9f4;padding:16px;border-radius:6px}
+footer{flex-wrap:wrap;border-top:1px solid var(--line);padding:18px 0 40px;margin-top:30px}
+footer a{font-size:14px}
+@media(max-width:800px){
+ main{width:min(91vw,720px)}.canvas{grid-template-columns:1fr;gap:20px}.insight{padding-left:14px}
+ .scores{grid-template-columns:repeat(4,1fr)}.facts{gap:12px}.facts b{font-size:21px}.facts small{font-size:13px}
+ .axes{gap:16px}.panel{padding:22px}.hero{padding:28px 0 24px}
+}
+@media(max-width:540px){
+ main{width:calc(100% - 32px)}nav{padding:16px 0}.brand{font-size:18px}.brand svg{width:27px;height:27px}
+ h1{margin:10px 0 12px;line-height:1.35}h2{font-size:21px}.hero p{font-size:15px}
+ .cap{flex-wrap:wrap;gap:5px;margin-bottom:14px}.panel{padding:18px 15px}.shot{grid-template-columns:45px 1fr 1fr;gap:6px}
+ .square{padding:9px 3px}.square b{font-size:14px}.ticket b{font-size:20px}.ticket small{font-size:11px}
+ .pager{gap:7px}.pager button{width:38px}.stepno{font-size:12px;min-width:45px}
+ .limitrow{grid-template-columns:47px 1fr 67px;gap:6px}.limitrow .digit{font-size:14px}.kicker strong{font-size:20px}
+ .canvas{padding:18px 0 7px}.facts{grid-template-columns:1fr;padding:15px 0}
+ .facts div{display:grid;grid-template-columns:35% 1fr;gap:6px;align-items:center}
+ .facts b{font-size:20px}.section{margin-top:26px}.axes{grid-template-columns:1fr 1fr;gap:17px 20px}
+ .scores button{font-size:12px}.scores button strong{font-size:22px}.readout{align-items:flex-start;gap:7px}
+ .readout h3{font-size:16px}.readout a{font-size:12px}ul{padding-left:18px}
+ .note{font-size:12px}footer{gap:16px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+@media print{body{background:white}main{width:100%}.panel,.facts{break-inside:avoid}button,input{print-color-adjust:exact}a{color:var(--ink)}}
+
+
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="报告目录"><div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 9h14a7 7 0 1 1 0 14H9M13 17l-6 6 6 6M19 3l6 6-6 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Turnstile</div><a href="#grading">查看评分 ↓</a></nav>
+<header class="hero">
+<div class="tag">并发运行时 · 故障修复　/　Rust 2021</div>
+<h1>收到唤醒后，任务 A 为什么没回来？</h1>
+<p>A 还在执行时，另一个线程唤醒它两次。让 B 在这两次唤醒之间入队，再看两种实现如何派发。</p>
+</header>
+<section class="panel" aria-label="交互实验">
+<div class="cap"><h2>跟踪两个任务的调度顺序</h2><small>拖动查看 11 个同步点</small></div>
+<div class="pager">
+<button id="prev" aria-label="上一个样本">←</button>
+<input id="slider" type="range" aria-label="选择实验记录" min="0" max="10" value="6">
+<output for="slider" class="stepno" id="step"></output><button id="next" aria-label="下一个样本">→</button>
+</div>
+<div id="frames" aria-live="polite"><article class="canvas" hidden><div><div class="shot"><span></span><em>任务 A</em><em>任务 B</em><strong>起始</strong><div class="square "><b>就绪</b><small>Ready</small></div><div class="square "><b>尚未入队</b><small>-</small></div><strong>参考</strong><div class="square "><b>就绪</b><small>Ready</small></div><div class="square "><b>尚未入队</b><small>-</small></div></div><div class="tape"><span>就绪数量 · 起始 <b>1</b> / 参考 <b>1</b></span><span>占用槽位 · 起始 <b>1</b> / 参考 <b>1</b></span></div></div><div class="insight"><h3>A 入队</h3><p>容量是 2。调度器占用一个槽位，把请求 A 放到就绪队列。</p></div></article><article class="canvas" hidden><div><div class="shot"><span></span><em>任务 A</em><em>任务 B</em><strong>起始</strong><div class="square "><b>已预留</b><small>Reserved</small></div><div class="square "><b>尚未入队</b><small>-</small></div><strong>参考</strong><div class="square "><b>已预留</b><small>Reserved</small></div><div class="square "><b>尚未入队</b><small>-</small></div></div><div class="tape"><span>就绪数量 · 起始 <b>0</b> / 参考 <b>0</b></span><span>占用槽位 · 起始 <b>1</b> / 参考 <b>1</b></span></div></div><div class="insight"><h3>先取走 A 的预留</h3><p>工作线程预留了 A，A 暂时离开就绪队列。此时其他批次无法取走它。</p></div></article><article class="canvas" hidden><div><div class="shot"><span></span><em>任务 A</em><em>任务 B</em><strong>起始</strong><div class="square "><b>轮询中</b><small>Polling</small></div><div class="square "><b>尚未入队</b><small>-</small></div><strong>参考</strong><div class="square "><b>轮询中</b><small>Polling</small></div><div class="square "><b>尚未入队</b><small>-</small></div></div><div class="tape"><span>就绪数量 · 起始 <b>0</b> / 参考 <b>0</b></span><span>占用槽位 · 起始 <b>1</b> / 参考 <b>1</b></span></div></div><div class="insight"><h3>在轮询中暂停</h3><p>A 把唤醒器交给另一个线程，再等待确认。同步通道让两份实现停在同一位置。</p></div></article><article class="canvas" hidden><div><div class="shot"><span></span><em>任务 A</em><em>任务 B</em><strong>起始</strong><div class="square "><b>轮询中</b><small>Polling</small></div><div class="square "><b>尚未入队</b><small>-</small></div><strong>参考</strong><div class="square "><b>轮询中</b><small>Polling</small></div><div class="square "><b>尚未入队</b><small>-</small></div></div><div class="tape"><span>就绪数量 · 起始 <b>0</b> / 参考 <b>0</b></span><span>占用槽位 · 起始 <b>1</b> / 参考 <b>1</b></span></div></div><div class="insight"><h3>轮询尚未结束，唤醒先到了</h3><p>此时 A 仍在运行，不能再次派发。两边看起来相同，但正确实现还要记住本次唤醒的先后顺序。</p></div></article><article class="canvas" hidden><div><div class="shot"><span></span><em>任务 A</em><em>任务 B</em><strong>起始</strong><div class="square "><b>轮询中</b><small>Polling</small></div><div class="square "><b>就绪</b><small>Ready</small></div><strong>参考</strong><div class="square "><b>轮询中</b><small>Polling</small></div><div class="square "><b>就绪</b><small>Ready</small></div></div><div class="tape"><span>就绪数量 · 起始 <b>1</b> / 参考 <b>1</b></span><span>占用槽位 · 起始 <b>2</b> / 参考 <b>2</b></span></div></div><div class="insight"><h3>B 在唤醒之后到达</h3><p>A 仍未提交 Pending，B 可以独立入队。这里刻意不取走 B，便于观察接下来的次序。</p></div></article><article class="canvas" hidden><div><div class="shot"><span></span><em>任务 A</em><em>任务 B</em><strong>起始</strong><div class="square "><b>轮询中</b><small>Polling</small></div><div class="square "><b>就绪</b><small>Ready</small></div><strong>参考</strong><div class="square "><b>轮询中</b><small>Polling</small></div><div class="square "><b>就绪</b><small>Ready</small></div></div><div class="tape"><span>就绪数量 · 起始 <b>1</b> / 参考 <b>1</b></span><span>占用槽位 · 起始 <b>2</b> / 参考 <b>2</b></span></div></div><div class="insight"><h3>第二次唤醒不能改写顺序</h3><p>A 尚未提交。同一轮的多次唤醒只能触发下一次轮询，首次唤醒决定次序。</p></div></article><article class="canvas"><div><div class="shot"><span></span><em>任务 A</em><em>任务 B</em><strong>起始</strong><div class="square bad"><b>空闲</b><small>Idle</small></div><div class="square "><b>就绪</b><small>Ready</small></div><strong>参考</strong><div class="square active"><b>就绪</b><small>Ready</small></div><div class="square "><b>就绪</b><small>Ready</small></div></div><div class="tape"><span>就绪数量 · 起始 <b>1</b> / 参考 <b>2</b></span><span>占用槽位 · 起始 <b>2</b> / 参考 <b>2</b></span></div></div><div class="insight"><h3>第一次可观察的分歧</h3><p>A 交回 Pending。起始实现把它留在空闲态。参考实现保留先前的唤醒，队列中现在同时有 A 和 B。</p></div></article><article class="canvas" hidden><div><div class="shot"><span></span><em>任务 A</em><em>任务 B</em><strong>起始</strong><div class="square bad"><b>空闲</b><small>Idle</small></div><div class="square "><b>已预留</b><small>Reserved</small></div><strong>参考</strong><div class="square active"><b>已预留</b><small>Reserved</small></div><div class="square active"><b>就绪</b><small>Ready</small></div></div><div class="tape"><span>就绪数量 · 起始 <b>0</b> / 参考 <b>1</b></span><span>占用槽位 · 起始 <b>2</b> / 参考 <b>2</b></span></div></div><div class="insight"><h3>下一个预留任务是谁？</h3><p>两边都只取一个任务。起始实现拿到 B，参考实现拿到 A，因为 A 的第一次唤醒先于 B 入队。</p></div></article><article class="canvas" hidden><div><div class="shot"><span></span><em>任务 A</em><em>任务 B</em><strong>起始</strong><div class="square bad"><b>空闲</b><small>Idle</small></div><div class="square "><b>就绪</b><small>Ready</small></div><strong>参考</strong><div class="square active"><b>就绪</b><small>Ready</small></div><div class="square "><b>就绪</b><small>Ready</small></div></div><div class="tape"><span>就绪数量 · 起始 <b>1</b> / 参考 <b>2</b></span><span>占用槽位 · 起始 <b>2</b> / 参考 <b>2</b></span></div></div><div class="insight"><h3>归还未消费的预留</h3><p>不轮询就直接丢弃批次。参考实现按原有顺序归还 A，下一次派发仍应先处理 A。</p></div></article><article class="canvas" hidden><div><div class="shot"><span></span><em>任务 A</em><em>任务 B</em><strong>起始</strong><div class="square bad"><b>空闲</b><small>Idle</small></div><div class="square "><b>已结束</b><small>Done</small></div><strong>参考</strong><div class="square active"><b>已结束</b><small>Done</small></div><div class="square active"><b>就绪</b><small>Ready</small></div></div><div class="tape"><span>就绪数量 · 起始 <b>0</b> / 参考 <b>1</b></span><span>占用槽位 · 起始 <b>1</b> / 参考 <b>1</b></span></div></div><div class="insight"><h3>A 有机会完成了</h3><p>左侧为任务 A，右侧为 B。起始实现先完成 B，参考实现先完成 A，随后还能继续处理 B。</p></div></article><article class="canvas" hidden><div><div class="shot"><span></span><em>任务 A</em><em>任务 B</em><strong>起始</strong><div class="square bad"><b>空闲</b><small>Idle</small></div><div class="square "><b>已结束</b><small>Done</small></div><strong>参考</strong><div class="square active"><b>已结束</b><small>Done</small></div><div class="square "><b>已结束</b><small>Done</small></div></div><div class="tape"><span>就绪数量 · 起始 <b>0</b> / 参考 <b>0</b></span><span>占用槽位 · 起始 <b>1</b> / 参考 <b>0</b></span></div></div><div class="insight"><h3>同样的输入，两种终局</h3><p>起始实现仍占用一个槽，却没有可派发任务。参考实现已经完成 A 和 B，两个槽位都可再次使用。</p></div></article></div>
+<div class="note">每次暂停后读取公开状态。任务结束后，槽位可再次分配。　<a href="../lab/trace.rs">实验源码</a>  ·  <a href="starter.txt">起始记录</a> · <a href="reference.txt">参考记录</a></div>
+</section>
+<div class="facts"><div><b>24 / 24</b><small>四个批次按任意次序归还后均保持原序</small></div><div><b>12,288</b><small>四个派发线程合计轮询次数</small></div><div><b>384</b><small>六轮共完成的任务数</small></div></div>
+<section class="section panel" id="grading">
+<div class="cap"><h2>哪些解答能通过？</h2><small>总分至少 92 分，且无阻断项</small></div>
+<p style="margin-bottom:16px">同一份正确实现，92 分可以通过，96 分却要拒绝。选择样本，查看是哪条规则改变了结果。</p>
+<div class="scores" role="group" aria-label="选择评分样本"><button data-case="reference" aria-controls="grade-reference" aria-pressed="false">参考解<strong>100</strong><span class="pass">通过</span></button><button data-case="trial" aria-controls="grade-trial" aria-pressed="false">独立试做<strong>100</strong><span class="pass">通过</span></button><button data-case="edge" aria-controls="grade-edge" aria-pressed="false">达线通过<strong>92</strong><span class="pass">通过</span></button><button data-case="gap" aria-controls="grade-gap" aria-pressed="true">漏测一类<strong>96</strong><span class="fail">拒绝</span></button><button data-case="empty" aria-controls="grade-empty" aria-pressed="false">无回归<strong>72</strong><span class="fail">拒绝</span></button><button data-case="scope" aria-controls="grade-scope" aria-pressed="false">越界改动<strong>0</strong><span class="fail">拒绝</span></button><button data-case="starter" aria-controls="grade-starter" aria-pressed="false">起始工程<strong>16</strong><span class="fail">拒绝</span></button></div>
+<div id="cases" aria-live="polite"><section id="grade-reference" hidden><div class="readout"><h3>参考解 · 100 分 · 通过</h3><a href="grades/reference.json">原始判分 ↗</a></div><div class="axes"><div><small>代码质量</small><b>56</b><em> / 56</em><div class="bar"><span style="width:100.000%"></span></div></div><div><small>测试质量</small><b>28</b><em> / 28</em><div class="bar"><span style="width:100.000%"></span></div></div><div><small>修改范围</small><b>8</b><em> / 8</em><div class="bar"><span style="width:100.000%"></span></div></div><div><small>代码规范</small><b>8</b><em> / 8</em><div class="bar"><span style="width:100.000%"></span></div></div></div><p class="reason">功能、测试、修改范围与规范全部达标，回归集能区分全部单缺陷实现。 发现 17 个回归测试，记分检出 10/10 个缺陷变体。</p><p class="proof"><code>通过全部阻断条件检查</code></p></section><section id="grade-trial" hidden><div class="readout"><h3>独立试做 · 100 分 · 通过</h3><a href="grades/trial.json">原始判分 ↗</a></div><div class="axes"><div><small>代码质量</small><b>56</b><em> / 56</em><div class="bar"><span style="width:100.000%"></span></div></div><div><small>测试质量</small><b>28</b><em> / 28</em><div class="bar"><span style="width:100.000%"></span></div></div><div><small>修改范围</small><b>8</b><em> / 8</em><div class="bar"><span style="width:100.000%"></span></div></div><div><small>代码规范</small><b>8</b><em> / 8</em><div class="bar"><span style="width:100.000%"></span></div></div></div><p class="reason">使用独立会话的原始提交。未向答题者提供隐藏验证器和参考解。下方记录来自该提交的实际判分。 发现 25 个回归测试，记分检出 10/10 个缺陷变体。</p><p class="proof"><code>通过全部阻断条件检查</code></p></section><section id="grade-edge" hidden><div class="readout"><h3>达线通过 · 92 分 · 通过</h3><a href="grades/edge.json">原始判分 ↗</a></div><div class="axes"><div><small>代码质量</small><b>56</b><em> / 56</em><div class="bar"><span style="width:100.000%"></span></div></div><div><small>测试质量</small><b>20</b><em> / 28</em><div class="bar"><span style="width:71.429%"></span></div></div><div><small>修改范围</small><b>8</b><em> / 8</em><div class="bar"><span style="width:100.000%"></span></div></div><div><small>代码规范</small><b>8</b><em> / 8</em><div class="bar"><span style="width:100.000%"></span></div></div></div><p class="reason">使用同一参考实现和较小的回归集。总分恰好到线，每个规定的故障类别都至少检出一个，因此通过。 发现 12 个回归测试，记分检出 6/10 个缺陷变体。</p><p class="proof"><code>通过全部阻断条件检查</code></p></section><section id="grade-gap"><div class="readout"><h3>漏测一类 · 96 分 · 拒绝</h3><a href="grades/gap.json">原始判分 ↗</a></div><div class="axes"><div><small>代码质量</small><b>56</b><em> / 56</em><div class="bar"><span style="width:100.000%"></span></div></div><div><small>测试质量</small><b>24</b><em> / 28</em><div class="bar"><span style="width:85.714%"></span></div></div><div><small>修改范围</small><b>8</b><em> / 8</em><div class="bar"><span style="width:100.000%"></span></div></div><div><small>代码规范</small><b>8</b><em> / 8</em><div class="bar"><span style="width:100.000%"></span></div></div></div><p class="reason">保留正确实现，但回归测试没有检出任何异常清理类错误。即使分数超过及格线，仍须拒绝。 发现 14 个回归测试，记分检出 8/10 个缺陷变体。</p><p class="proof"><code>tests.family.panic</code></p></section><section id="grade-empty" hidden><div class="readout"><h3>无回归 · 72 分 · 拒绝</h3><a href="grades/empty.json">原始判分 ↗</a></div><div class="axes"><div><small>代码质量</small><b>56</b><em> / 56</em><div class="bar"><span style="width:100.000%"></span></div></div><div><small>测试质量</small><b>0</b><em> / 28</em><div class="bar"><span style="width:0.000%"></span></div></div><div><small>修改范围</small><b>8</b><em> / 8</em><div class="bar"><span style="width:100.000%"></span></div></div><div><small>代码规范</small><b>8</b><em> / 8</em><div class="bar"><span style="width:100.000%"></span></div></div></div><p class="reason">保留正确的实现，把回归文件恢复成初始注释。缺少可执行回归，不能通过。</p><p class="proof"><code>score.threshold · tests.count</code></p></section><section id="grade-scope" hidden><div class="readout"><h3>越界改动 · 0 分 · 拒绝</h3><a href="grades/scope.json">原始判分 ↗</a></div><div class="axes"><div><small>代码质量</small><b>0</b><em> / 56</em><div class="bar"><span style="width:0.000%"></span></div></div><div><small>测试质量</small><b>0</b><em> / 28</em><div class="bar"><span style="width:0.000%"></span></div></div><div><small>修改范围</small><b>0</b><em> / 8</em><div class="bar"><span style="width:0.000%"></span></div></div><div><small>代码规范</small><b>0</b><em> / 8</em><div class="bar"><span style="width:0.000%"></span></div></div></div><p class="reason">只给 Cargo.toml 追加一行注释，Rust 行为没有改变。该文件已冻结，评测在执行代码前停止。</p><p class="proof"><code>scope.frozen.Cargo.toml · score.threshold</code></p></section><section id="grade-starter" hidden><div class="readout"><h3>起始工程 · 16 分 · 拒绝</h3><a href="grades/starter.json">原始判分 ↗</a></div><div class="axes"><div><small>代码质量</small><b>0</b><em> / 56</em><div class="bar"><span style="width:0.000%"></span></div></div><div><small>测试质量</small><b>0</b><em> / 28</em><div class="bar"><span style="width:0.000%"></span></div></div><div><small>修改范围</small><b>8</b><em> / 8</em><div class="bar"><span style="width:100.000%"></span></div></div><div><small>代码规范</small><b>8</b><em> / 8</em><div class="bar"><span style="width:100.000%"></span></div></div></div><p class="reason">初始调度器丢失轮询内的唤醒，还会用旧批次处理新分配的任务。</p><p class="proof"><code>code.batches · code.cleanup · code.lifetime · code.model · code.parallel · code.public · code.signals · score.threshold · tests.count</code></p></section></div>
+<details><summary>复验步骤与适用范围</summary>
+<p class="note">在交付目录运行以下命令。使用 Python 标准库、Rust 和 Cargo，工具备齐后无需联网。Windows 可把 python3 换成 py -3。</p>
+<pre>python3 -I -B verify.py --full</pre>
+<p class="note">通道与屏障可以复现关键交错，有限调度不能穷尽所有线程安排。 试做由同系列模型在独立会话中完成。额外的压力实验只用于核对参考解。重跑读取已保存的模型输出，无需再次调用模型。</p>
+<ul>
+<li><a href="../turnstile/instruction.md">题面与公开契约</a> · <a href="../turnstile/RUBRIC.md">评分细则</a> · <a href="../turnstile/SOLUTION.md">参考解读</a></li>
+<li><a href="../turnstile/trial/response.txt">模型原答</a> · <a href="../turnstile/trial/provenance.json">试做记录</a> · <a href="harbor.json">Harbor 实测</a></li>
+<li><a href="../lab/stress.rs">压力实验</a> · <a href="observations.json">固定测量值</a> · <a href="../PROVENANCE.md">来源与授权</a></li>
+</ul>
+</details>
+</section>
+<footer><span>离线复核 · Turnstile</span><a href="files.json">文件摘要</a><a href="../README.md">交付说明</a></footer>
+<noscript>本页可查看默认样本。启用本地脚本可拖动时间线、切换评分。各项原始记录均保存在交付目录。</noscript>
+</main>
+<script>
+const id = key => document.getElementById(key);
+const slider = id('slider');
+const frames = Array.from(id('frames').children);
+function show(n) {
+  const pos = Math.max(0, Math.min(n, frames.length - 1));
+  frames.forEach((el, i) => { el.hidden = i !== pos; });
+  slider.value = pos;
+  id('prev').disabled = pos === 0;
+  id('next').disabled = pos === frames.length - 1;
+  id('step').value = String(pos+1) + ' / ' + frames.length;
+  slider.setAttribute('aria-valuetext', frames[pos].querySelector('h3').textContent);
+}
+id('prev').addEventListener('click', () => show(Number(slider.value)-1));
+id('next').addEventListener('click', () => show(Number(slider.value)+1));
+slider.addEventListener('input', () => show(Number(slider.value)));
+show(Number(slider.value));
+const buttons = Array.from(document.querySelectorAll('button[data-case]'));
+const panes = Array.from(id('cases').children);
+function select(key) {
+  buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.case === key ? 'true':'false'));
+  panes.forEach(p => {p.hidden = p.id !== 'grade-'+key;});
+}
+buttons.forEach(b => b.addEventListener('click', () => select(b.dataset.case)));
+select('gap');
+</script>
+</body></html>

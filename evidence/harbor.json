@@ -1,0 +1,181 @@
+{
+  "compose": "5.8.1",
+  "docker": "29.10.2",
+  "environment_sha256": "fa45342697a5e6b5799c6997e80174f3f18da290bdb0a5da6501d511c06be33a",
+  "finished": "2026-12-31T15:14:22.019051Z",
+  "framework": "Harbor 0.32.0",
+  "host": "Ubuntu 24.04 arm64",
+  "images": [
+    {
+      "name": "rust:1.93.1-slim-bookworm",
+      "platform": "linux/arm64",
+      "verified_rootfs": [
+        "sha256:100031c9cce7b091dd637c1afa21331c3448979cc0953828264b5868ec3f225e",
+        "sha256:5648bc4d9976250c46d838d798bfbafd2f892df9b65e4fed1093980ebfa2013b"
+      ]
+    },
+    {
+      "name": "python:3.11.12-slim-bookworm",
+      "platform": "linux/arm64",
+      "verified_rootfs": [
+        "sha256:41d20f587704e5cf54b3319f41c96bc2463d350e3ffe2326d7643a488409936c",
+        "sha256:b1ee78e65fe9762be05073143055f570ea574e9791e0432679a713a7ba59464c",
+        "sha256:30c760745cb0b09e0a926704b8ebdb92f4bc8b086a60396eef2e8b65c79ad4a4",
+        "sha256:8e3b90315195051e12126b79bd3535e5e95d5eb2278ae6fe3ffa123119074d5d"
+      ]
+    }
+  ],
+  "lima": "limactl version 2.3.2",
+  "lint": [],
+  "note": "All trials use the same frozen prompt, agent image, verifier, and solution files. For non-standard controls, an offline oracle copies the exact candidate changes. The blind model response was generated separately. Replays do not invoke a model.",
+  "runs": [
+    {
+      "agent": "nop",
+      "artifact_files": 8,
+      "artifact_index_sha256": "09695c9643265eb1012b6fd67c28b8d790f7bef0368744295f1f95f79107b55d",
+      "artifacts_match": true,
+      "case": "starter",
+      "exit_code": 0,
+      "finished_utc": "2026-12-31T15:11:39.383256Z",
+      "input_mode": "untouched",
+      "reward": 0,
+      "started_utc": "2026-12-31T15:11:15.894119Z",
+      "summary": {
+        "accepted": false,
+        "blockers": [
+          "code.batches",
+          "code.cleanup",
+          "code.lifetime",
+          "code.model",
+          "code.parallel",
+          "code.public",
+          "code.signals",
+          "score.threshold",
+          "tests.count"
+        ],
+        "digest": "b5244bb21b4d48477b1cd46c9bef1f256d64ab3c363e6b3a7ce2412ec247384e",
+        "score": 16
+      }
+    },
+    {
+      "agent": "oracle",
+      "artifact_files": 8,
+      "artifact_index_sha256": "4db6ba4de5b1f179e3a5e9ea615e025dffb18d4a7d5b24d622e6cf11b0ecdba0",
+      "artifacts_match": true,
+      "case": "reference",
+      "exit_code": 0,
+      "finished_utc": "2026-12-31T15:12:07.771287Z",
+      "input_mode": "solution/solve.sh",
+      "reward": 1,
+      "started_utc": "2026-12-31T15:11:40.429537Z",
+      "summary": {
+        "accepted": true,
+        "blockers": [],
+        "digest": "bb5367c4c75c3a44669582a844821d3f8cc89c3f61aaaa23670bc791e76ffc1a",
+        "score": 100
+      }
+    },
+    {
+      "agent": "oracle",
+      "artifact_files": 8,
+      "artifact_index_sha256": "8a7e73d2b5941f52f0e1ec8f7a3156567f9c8e20e6a83e27d2d25ac38275d683",
+      "artifacts_match": true,
+      "case": "trial",
+      "exit_code": 0,
+      "finished_utc": "2026-12-31T15:12:37.023249Z",
+      "input_mode": "offline oracle replay of frozen changes",
+      "reward": 1,
+      "started_utc": "2026-12-31T15:12:08.956915Z",
+      "summary": {
+        "accepted": true,
+        "blockers": [],
+        "digest": "fcd0118f531614604589e8ae2aff7713ade2a18ca086f97b6b44955bb29037c2",
+        "score": 100
+      }
+    },
+    {
+      "agent": "oracle",
+      "artifact_files": 8,
+      "artifact_index_sha256": "1aa5854c58138ff5e1f6b3506307939f49c6f7d6cccf2520068f35cbdf3d3312",
+      "artifacts_match": true,
+      "case": "scope",
+      "exit_code": 0,
+      "finished_utc": "2026-12-31T15:13:00.922358Z",
+      "input_mode": "offline oracle replay of frozen changes",
+      "reward": 0,
+      "started_utc": "2026-12-31T15:12:38.124640Z",
+      "summary": {
+        "accepted": false,
+        "blockers": [
+          "scope.frozen.Cargo.toml",
+          "score.threshold"
+        ],
+        "digest": "7a321818d67e91f00db100f1478dce313761828a415309f3b7ff4d563e2b12b7",
+        "score": 0
+      }
+    },
+    {
+      "agent": "oracle",
+      "artifact_files": 8,
+      "artifact_index_sha256": "a6f7ee7395385286e500a5b7a700d7dc6cde642977456cf2f4cf8a0d3fe8f57e",
+      "artifacts_match": true,
+      "case": "empty",
+      "exit_code": 0,
+      "finished_utc": "2026-12-31T15:13:25.727963Z",
+      "input_mode": "offline oracle replay of frozen changes",
+      "reward": 0,
+      "started_utc": "2026-12-31T15:13:02.030555Z",
+      "summary": {
+        "accepted": false,
+        "blockers": [
+          "score.threshold",
+          "tests.count"
+        ],
+        "digest": "87ae500697a5cbca1918022d3590c646b35d985c27b76433815a7885251aa184",
+        "score": 72
+      }
+    },
+    {
+      "agent": "oracle",
+      "artifact_files": 8,
+      "artifact_index_sha256": "6b76d2b31c748821c9970410d4da3e74e1b383681ef4679dfba9e1cd79edce4c",
+      "artifacts_match": true,
+      "case": "gap",
+      "exit_code": 0,
+      "finished_utc": "2026-12-31T15:13:53.783651Z",
+      "input_mode": "offline oracle replay of frozen changes",
+      "reward": 0,
+      "started_utc": "2026-12-31T15:13:26.846799Z",
+      "summary": {
+        "accepted": false,
+        "blockers": [
+          "tests.family.panic"
+        ],
+        "digest": "14cb8d9cec364450fc53fb77883c8c48a55e19abc8796334ab27459db6b0dd8f",
+        "score": 96
+      }
+    },
+    {
+      "agent": "oracle",
+      "artifact_files": 8,
+      "artifact_index_sha256": "bd760779c46aa5d0c6bbca383883c2c699559628058ee4122dd7782ae8d85b13",
+      "artifacts_match": true,
+      "case": "edge",
+      "exit_code": 0,
+      "finished_utc": "2026-12-31T15:14:22.019051Z",
+      "input_mode": "offline oracle replay of frozen changes",
+      "reward": 1,
+      "started_utc": "2026-12-31T15:13:54.885189Z",
+      "summary": {
+        "accepted": true,
+        "blockers": [],
+        "digest": "d5c41f1c0fa339a1c055b1cc18f4ff35257c179c3ec570ea01df9cce4ed2f814",
+        "score": 92
+      }
+    }
+  ],
+  "solution_sha256": "a145080b10fea886e3d72be50b0a83e922fbac45e3d46793cc897b0b3ad1e99a",
+  "started": "2026-12-31T15:11:15.894119Z",
+  "task": "turnstile",
+  "verifier_sha256": "64e0b1d4a2c9750e69044e1c1eef2662919a04f03b8259086a2515f2f21ada6f"
+}
